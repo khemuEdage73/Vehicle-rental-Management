@@ -1,0 +1,92 @@
+                         ┌──────────────────┐
+                         │      USERS       │
+                         │   Collection     │
+                         ├──────────────────┤
+                         │ _id : ObjectId   │
+                         │ name : String    │
+                         │ email : String   │
+                         │ password:String  │
+                         │ phone : String   │
+                         │ role : String     │
+                         │ createdAt : Date │
+                         │ updatedAt : Date │
+                         └────────┬─────────┘
+                                  │
+                    ┌─────────────┴─────────────┐
+                    │                           │
+                  1 : N                       1 : N
+                    │                           │
+                    ▼                           ▼
+          ┌──────────────────┐       ┌──────────────────┐
+          │      BIKES       │       │     BOOKINGS     │
+          │   Collection     │       │   Collection     │
+          ├──────────────────┤       ├──────────────────┤
+          │ _id : ObjectId   │       │ _id : ObjectId   │
+          │ name : String    │       │ bookingNumber:String│
+          │ brand : String   │       │ user:ObjectId    │
+          │ model : String   │ ──────│ bike:ObjectId    │
+          │ category:ObjectId│       │ pickupLocation:  │
+          │ location:ObjectId│       │   ObjectId       │
+          │ pricePerDay:Number│      │ pickupDate: Date │
+          │ engineCC:Number  │       │ returnDate: Date │
+          │ fuelType:String  │       │ rentalDays:Number│
+          │ transmission:String│     │ pricePerDay:Number│
+          │ seatingCapacity:Number│  │ totalAmount:Number│
+          │ registrationNo:String│   │ bookingStatus:String│
+          │ description:String│      │ approvedAt: Date 
+          │ images[]         │         createdAt : Date
+          │ status:String    │       │ updatedAt : Date
+          │ createdAt : Date │       │                  │
+          │ updatedAt : Date │       │                  │
+          └────────┬─────────┘       │                  │
+                                     └────────┬─────────┘
+                                             
+                                    
+                                           
+                                           
+          ┌──────────────────┐       ┌──────────────────┐
+          │ BIKE CATEGORIES  │       │    LOCATIONS     │
+          │   Collection     │       │   Collection     │
+          ├──────────────────┤       ├──────────────────┤
+          │ _id : ObjectId   │       │ _id : ObjectId   │
+          │ name : String    │       │ name : String    │
+          │ description:String│      │ city : String    │
+          │ isActive:Boolean │       │ address : String │
+          │ createdAt : Date │       │ latitude:Number  │
+          │ updatedAt : Date │       │ longitude:Number │
+          └──────────────────┘       │ isActive:Boolean │
+                                     │ createdAt : Date │
+                                     │ updatedAt : Date │
+                                     └──────────────────┘
+CATEGORIES :
+Cruiser
+Sports
+Commuter
+Adventure
+Scooter
+Electric
+Premium
+                  
+
+Relationships:
+
+USER
+ ├── 1:N → BOOKINGS
+ └── 1:N → BIKES       [as admin/owner if we later add ownership]
+
+BIKE
+ ├── N:1 → BIKE CATEGORY
+ ├── N:1 → LOCATION
+ ├── 1:N → BOOKINGS
+
+BOOKING
+ ├── N:1 → USER
+ ├── N:1 → BIKE
+ └── N:1 → LOCATION
+
+BIKE CATEGORY
+ └── 1:N → BIKES
+
+LOCATION
+ ├── 1:N → BIKES
+ └── 1:N → BOOKINGS
