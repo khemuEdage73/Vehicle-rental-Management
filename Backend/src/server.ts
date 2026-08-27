@@ -1,13 +1,42 @@
-import express, {Request, Response} from "express"
+import dns from "dns";
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
+
+import dotenv from "dotenv";
+dotenv.config();
+
+import express, { Request, Response } from "express";
+import connectToDB from "./config/database";
+
+import authRoutes from "./routes/auth.routes"
 
 const app = express();
+const PORT = process.env.PORT || 3000;
 
+//middlewares
 app.use(express.json());
 
-app.get("/", (req, res) =>{
-    res.send("Home page")
-})
+app.get("/", (req: Request, res: Response) => {
+  res.send("Vehicle rental management");
+});
 
-app.listen(3000, ()=>{
-    console.log("Server running on 3000")
-})
+app.get("/", (req: Request, res: Response) => {
+  res.send("Vehicle Rental Management API");
+});
+
+app.use("/api/auth", authRoutes);
+
+
+// start server
+const startServer = async () => {
+  try {
+    await connectToDB();
+    app.listen(PORT, () => {
+      console.log(`server running on port : ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
+};
+startServer();

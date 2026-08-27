@@ -7,14 +7,14 @@
                          │ email : String   │
                          │ password:String  │
                          │ phone : String   │
-                         │ role : String     │
+                         │ role : String    │
                          │ createdAt : Date │
                          │ updatedAt : Date │
                          └────────┬─────────┘
-                                  │
+                      admin       │  customer
                     ┌─────────────┴─────────────┐
                     │                           │
-                  1 : N                       1 : N
+                    |                           | 
                     │                           │
                     ▼                           ▼
           ┌──────────────────┐       ┌──────────────────┐

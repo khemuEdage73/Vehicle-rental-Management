@@ -1,13 +1,18 @@
 
-
+import { Routes, Route } from 'react-router-dom'
 import './App.css'
+import Login from './pages/auth/Login'
+import Register from './pages/auth/Register'
 
 function App() {
 
 
   return (
     <>
-    <h1>Front End</h1>
+    <Routes>
+    <Route path='/login' element={<Login />} />
+    <Route path='/register' element={<Register />} />
+    </Routes>
     </>
   )
 }

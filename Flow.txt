@@ -1,0 +1,92 @@
+Vehicle Rental Management System — Application Flow
+1. High-level idea
+
+Our system is a bike rental platform where customers can:
+
+Register/login
+Browse available bikes
+Search/filter bikes
+Select a pickup location
+Select rental dates
+Check bike availability
+View bike details and pricing
+Create a booking
+Make/manage payment
+View their bookings
+Cancel a booking
+View booking history
+
+The admin manages:
+
+Bikes
+Bike categories
+Locations
+Pricing
+Bike availability
+Bookings
+Customers
+Bike maintenance/status
+
+The important difference from a simple CRUD project is that booking and bike availability are the core business operations.
+
+2. Application Flow
+
+The overall flow will be:
+
+                    VEHICLE RENTAL SYSTEM
+                              │
+                            LOGIN
+                              │
+                ┌─────────────┴─────────────┐
+                │                           │
+                ▼                           ▼
+           CUSTOMER                      ADMIN
+                │                           │
+                │                           ├── Manage Bikes
+                │                           │
+                │                           ├── Manage Categories
+                │                           │
+                │                           ├── Manage Locations
+                │                           │
+                │                           ├── Manage Pricing
+                │                           │
+                │                           ├── Manage Bookings
+                │                           │
+                │                           ├── Manage Users
+                │                           │
+                │                           └── Manage Maintenance
+                │
+                ▼
+        Search / Browse Bikes
+                │
+                ▼
+       Select Location + Dates
+                │
+                ▼
+        Check Bike Availability
+                │
+                ▼
+          Select Bike
+                │
+                ▼
+          View Bike Details
+                │
+                ▼
+         Create Booking
+                │
+                ▼
+        Calculate Rental Price
+                │
+                ▼
+             Payment
+                │
+                ▼
+        Booking Confirmed
+                │
+                ▼
+         My Bookings
+                │
+                ├── Upcoming
+                ├── Active
+                ├── Completed
+                └── Cancelled
