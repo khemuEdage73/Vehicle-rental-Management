@@ -1,6 +1,10 @@
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import {useForm} from "react-hook-form"
+import { useDispatch, useSelector } from "react-redux"
+
+import { AppDispatch, RootState } from "../../redux/store";
+import {register} from "../../redux/slices/authSlice"
 
 interface RegisterFormData {
   name: string;
@@ -11,14 +15,28 @@ interface RegisterFormData {
 
 const Register = () => {
    const [showPassword, setShowPassword] = useState(false);
+
+   const dispatch = useDispatch<AppDispatch>()
+   const navigate = useNavigate();
+
+  const {loading, error, success} = useSelector((state: RootState) =>
+    state.auth
+  );
+
+
    const {
-    register,
+     register : registerField,
     handleSubmit,
     formState: { errors },
   } = useForm<RegisterFormData>();
 
-  const onSubmit = (data: RegisterFormData) => {
-    console.log(data);
+
+  const onSubmit = async(data: RegisterFormData) => {
+   const resultAction = await dispatch(register(data));
+
+    if (register.fulfilled.match(resultAction)) {
+      navigate("/login");
+    }
   };
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4 py-8">
@@ -32,6 +50,20 @@ const Register = () => {
             Vehicle Rental Management System
           </p>  
          </div>
+
+          {/* API Error */}
+        {error && (
+          <div className="mb-5 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-600">
+            {error}
+          </div>
+        )}
+
+        {/* Success */}
+        {success && (
+          <div className="mb-5 rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-600">
+            Registration successful
+          </div>
+        )}
          <form onSubmit={handleSubmit(onSubmit)}>
           {/* Name  */}
           <div className="mb-5">
@@ -48,7 +80,7 @@ const Register = () => {
                   ? "border-red-500"
                   : "border-gray-300 focus:border-blue-500"
               }`}
-              {...register("name", {
+              {...registerField("name", {
                 required: "Name is required",
                 minLength: {
                   value: 2,
@@ -80,7 +112,7 @@ const Register = () => {
                   ? "border-red-500"
                   : "border-gray-300 focus:border-blue-500"
               }`}
-              {...register("email", {
+              {...registerField("email", {
                 required: "Email is required",
                 pattern: {
                   value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
@@ -111,7 +143,7 @@ const Register = () => {
                   ? "border-red-500"
                   : "border-gray-300 focus:border-blue-500"
               }`}
-              {...register("phone", {
+              {...registerField("phone", {
                 required: "Phone number is required",
                 pattern: {
                   value: /^[6-9]\d{9}$/,
@@ -144,7 +176,7 @@ const Register = () => {
                     ? "border-red-500"
                     : "border-gray-300 focus:border-blue-500"
                 }`}
-                {...register("password", {
+                {...registerField("password", {
                   required: "Password is required",
                   minLength: {
                     value: 6,
@@ -171,9 +203,18 @@ const Register = () => {
           {/* Register Button */}
           <button
             type="submit"
+            disabled={loading}
             className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition"
           >
-            Register
+              {loading ? (
+    <>
+      <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+      Registering...
+    </>
+  ) : (
+    "Register"
+  )}
+            
           </button>
          </form>
          {/* Login Link */}

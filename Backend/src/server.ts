@@ -7,6 +7,8 @@ dotenv.config();
 
 import express, { Request, Response } from "express";
 import connectToDB from "./config/database";
+import cookieParser from "cookie-parser";
+import cors from "cors"
 
 import authRoutes from "./routes/auth.routes"
 
@@ -14,7 +16,14 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 //middlewares
+app.use(cors(
+  {
+    origin: "http://localhost:5173",
+    credentials: true,
+  }
+));
 app.use(express.json());
+app.use(cookieParser())
 
 app.get("/", (req: Request, res: Response) => {
   res.send("Vehicle rental management");

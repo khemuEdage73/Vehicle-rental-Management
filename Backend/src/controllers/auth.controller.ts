@@ -4,6 +4,10 @@ import bcrypt from "bcrypt";
 import { generateAccessToken, generateRefreshToken } from "../utils/jwt";
 import Jwt from "jsonwebtoken";
 
+interface JwtPayload {
+  userId: string;
+}
+
 export const register = async (req: Request, res: Response) => {
   try {
     const { name, email, phone, password } = req.body;
@@ -20,7 +24,7 @@ export const register = async (req: Request, res: Response) => {
 
     if (existingUser) {
       return res.status(400).json({
-        message: "Email already register",
+        message: "Email already registered",
       });
     }
 
@@ -136,7 +140,7 @@ export const refreshToken = (req: Request, res: Response) => {
     const decoded = Jwt.verify(
       refreshToken,
       process.env.JWT_REFRESH_SECRET as string,
-    ) as { userId: string };
+    ) as JwtPayload;
 
     console.log("decoded", decoded);
     // Generate new access token
