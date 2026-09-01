@@ -1,44 +1,44 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.authMiddleware = void 0;
-const jwt_1 = require("../utils/jwt");
-const authMiddleware = (req, res, next) => {
+exports.protect = void 0;
+const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
+const protect = (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
-        if (!authHeader) {
-            res.status(401).json({
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+            return res.status(401).json({
                 success: false,
-                message: "Authorization token is required",
+                message: "Access token is required",
             });
-            return;
         }
-        const token = authHeader.split(" ")[1];
-        if (!token) {
-            res.status(401).json({
+        // Remove "Bearer " from the authorization header
+        const accessToken = authHeader.substring(7);
+        // Verify access token
+        const decoded = jsonwebtoken_1.default.verify(accessToken, process.env.JWT_ACCESS_SECRET);
+        // Check that decoded payload contains userId
+        if (typeof decoded !== "object" ||
+            decoded === null ||
+            !("userId" in decoded) ||
+            typeof decoded.userId !== "string") {
+            return res.status(401).json({
                 success: false,
-                message: "Invalid authorization format",
+                message: "Invalid access token",
             });
-            return;
         }
-        const decoded = (0, jwt_1.verifyAccessToken)(token);
-        if (!decoded) {
-            res.status(401).json({
-                success: false,
-                message: "Invalid or expired access Token"
-            });
-            return;
-        }
-        console.log(decoded);
+        // Store userId in request
         req.userId = decoded.userId;
+        // console.log("middleware req", req.userId)
         next();
     }
     catch (error) {
-        res.status(401).json({
+        return res.status(401).json({
             success: false,
-            message: "Authorization failed"
+            message: "Invalid or expired access token",
         });
     }
-    next();
 };
-exports.authMiddleware = authMiddleware;
+exports.protect = protect;
 //# sourceMappingURL=auth.middleware.js.map

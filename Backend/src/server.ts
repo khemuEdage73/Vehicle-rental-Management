@@ -10,7 +10,11 @@ import connectToDB from "./config/database";
 import cookieParser from "cookie-parser";
 import cors from "cors"
 
+import { errorMiddleware } from "./middlewares/error.middleware";
 import authRoutes from "./routes/auth.routes"
+import vehicleRoutes from "./routes/vehicle.routes"
+import bookingRoutes from "./routes/booking.routes"
+import reviewRoutes from "./routes/review.routes";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -34,7 +38,12 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/vehicles", vehicleRoutes);
+app.use("/api/bookings", bookingRoutes);
+app.use("/api/reviews", reviewRoutes);
 
+
+app.use(errorMiddleware);
 
 // start server
 const startServer = async () => {

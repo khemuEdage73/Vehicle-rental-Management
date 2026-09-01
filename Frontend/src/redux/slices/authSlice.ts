@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { registerUser, loginUser, getMe } from "../../api/authApi";
+import { registerUser, loginUser, getMe, logoutUser } from "../../api/authApi";
 import axios from "axios";
 import { RegisterRequest, LoginRequest, User } from "../../types/auth.types";
 
@@ -8,7 +8,7 @@ interface AuthState {
   accessToken: string | null;
   loading: boolean;
   error: string | null;
-  success: boolean;
+  registerSuccess: boolean;
 }
 
 const initialState: AuthState = {
@@ -16,7 +16,7 @@ const initialState: AuthState = {
   accessToken: null,
   loading: false,
   error: null,
-  success: false,
+  registerSuccess: false,
 };
 
 export const register = createAsyncThunk<
@@ -78,6 +78,25 @@ export const fetchMe = createAsyncThunk<User, void, { rejectValue: string }>(
   },
 );
 
+//logout thunk
+
+export const logout = createAsyncThunk<void, void, { rejectValue: string }>(
+  "/auth/logout",
+  async (_, { rejectWithValue }) => {
+    try {
+      await logoutUser();
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        return rejectWithValue(
+          error.response?.data?.message || "Logout failed",
+        );
+      }
+
+      return rejectWithValue("Logout failed");
+    }
+  },
+);
+
 const authSlice = createSlice({
   name: "auth",
   initialState,
@@ -86,11 +105,15 @@ const authSlice = createSlice({
       state.accessToken = action.payload;
     },
 
+    clearError: (state) => {
+      state.error = null;
+    },
+
     clearAuth: (state) => {
       state.user = null;
       state.accessToken = null;
       state.error = null;
-      state.success = false;
+      state.registerSuccess = false;
     },
   },
   extraReducers: (builder) => {
@@ -98,38 +121,35 @@ const authSlice = createSlice({
       .addCase(register.pending, (state) => {
         state.loading = true;
         state.error = null;
-        state.success = false;
+        state.registerSuccess = false;
       })
 
       .addCase(register.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload;
-        state.success = true;
+        state.registerSuccess = true;
       })
 
       .addCase(register.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || "Registration failed";
-        state.success = false;
+        state.registerSuccess = false;
       })
 
       .addCase(login.pending, (state) => {
         state.loading = true;
         state.error = null;
-        state.success = false;
       })
 
       .addCase(login.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload.user;
         state.accessToken = action.payload.accessToken;
-        state.success = true;
       })
 
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || "Login failed";
-        state.success = false;
       })
 
       .addCase(fetchMe.pending, (state) => {
@@ -140,17 +160,27 @@ const authSlice = createSlice({
       .addCase(fetchMe.fulfilled, (state, action) => {
         state.loading = false;
         state.user = action.payload;
-        state.success = true;
       })
 
       .addCase(fetchMe.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || "Failed to fetch user";
-        state.success = false;
+      })
+
+      .addCase(logout.fulfilled, (state) => {
+        state.user = null;
+        state.accessToken = null;
+        state.error = null;
+      })
+
+      .addCase(logout.rejected, (state, action) => {
+        state.user = null;
+        state.accessToken = null;
+        state.error = action.payload || "Logout failed";
       });
   },
 });
 
-export const { setAccessToken, clearAuth } = authSlice.actions;
+export const { setAccessToken, clearAuth, clearError } = authSlice.actions;
 
 export default authSlice.reducer;

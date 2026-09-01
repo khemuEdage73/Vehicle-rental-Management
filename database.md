@@ -94,3 +94,91 @@ vehicle CATEGORY
 LOCATION
  ├── 1:N → vehicles
  └── 1:N → BOOKINGS
+
+
+
+
+
+
+
+ new db design
+
+
+┌──────────────────────┐   ┌──────────────────────┐   ┌──────────────────────┐
+│       USERS          │   │      LOCATIONS       │   │       VEHICLES       │
+│      Collection      │   │      Collection      │   │      Collection      │
+├──────────────────────┤   ├──────────────────────┤   ├──────────────────────┤
+│ _id : ObjectId       │   │ _id : ObjectId       │   │ _id : ObjectId       │
+│ name : String        │   │ name : String        │   │ name : String        │
+│ email : String       │   │ city : String        │   │ brand : String       │
+│ phone : String       │   │ state : String       │   │ model : String       │
+│ password : String    │   │ address : String     │   │ category:ObjectId    │
+│ role : String        │   │ pincode : String     │   │ location:ObjectId    │
+│ isActive : Boolean   │   │ latitude : Number    │   │ pricePerDay:Number   │
+│ createdAt : Date     │   │ longitude : Number   │   │ dailyKmLimit:Number  │
+│ updatedAt : Date     │   │ isActive : Boolean   │   │ extraKmCharge:Number │
+└──────────┬───────────┘   │ createdAt : Date     │   │ lateChargePerHour:Num│
+           │               │ updatedAt : Date     │   │ engineCC : Number    │
+           │               └──────────┬───────────┘   │ fuelType : String     │
+           │                          │               │ transmission:String  │
+           │                          │               │ description : String │
+           │                          │               │ images[]             │
+           │                          │               │ status : String      │
+           │                          │               │ createdAt : Date     │
+           │                          │               │ updatedAt : Date     │
+           │                          │               └──────────┬───────────┘
+           │                          │                          │
+           │                          │                          │
+           │                          │                          │
+           │                          │                          │
+           │                          │                          │
+           │                          │                          │
+           ▼                          ▼                          ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              BOOKINGS                                       │
+│                              Collection                                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ _id : ObjectId                                                              │
+│ bookingNumber : String                                                      │
+│ user : ObjectId                                                             │
+│ vehicle : ObjectId                                                          │
+│ pickupLocation : ObjectId                                                   │
+│ pickupDate : Date                                                           │
+│ expectedReturnDate : Date                                                   │
+│ actualReturnDate : Date                                                     │
+│ rentalDays : Number                                                         │
+│                                                                              │
+│ pricingSnapshot                                                             │
+│   ├── pricePerDay : Number                                                  │
+│   ├── dailyKmLimit : Number                                                 │
+│   ├── extraKmCharge : Number                                                │
+│   └── lateChargePerHour : Number                                            │
+│                                                                              │
+│ pickup                                                                      │
+│   ├── odometer : Number                                                     │
+│   ├── images[]                                                              │
+│   └── completedAt : Date                                                     │
+│                                                                              │
+│ return                                                                      │
+│   ├── odometer : Number                                                     │
+│   ├── images[]                                                              │
+│   └── completedAt : Date                                                     │
+│                                                                              │
+│ usage                                                                       │
+│   ├── totalKm : Number                                                      │
+│   ├── allowedKm : Number                                                    │
+│   └── extraKm : Number                                                      │
+│                                                                              │
+│ charges                                                                     │
+│   ├── baseAmount : Number                                                   │
+│   ├── extraKmCharge : Number                                                │
+│   ├── lateReturnCharge : Number                                             │
+│   ├── damageCharge : Number                                                 │
+│   ├── discount : Number                                                     │
+│   └── totalAmount : Number                                                  │
+│                                                                              │
+│ bookingStatus : String                                                      │
+│ paymentStatus : String                                                       │
+│ createdAt : Date                                                             │
+│ updatedAt : Date                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘

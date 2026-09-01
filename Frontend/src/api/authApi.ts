@@ -30,5 +30,9 @@ export const refreshAccessToken = async (): Promise<string> => {
 export const getMe = async (): Promise<User> => {
   const response = await api.get("/auth/getMe");
 
-  return response.data.data;
+  return response.data.data.user;
+};
+
+export const logoutUser = async (): Promise<void> => {
+  await api.post("/auth/logout");
 };

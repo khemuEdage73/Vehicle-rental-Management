@@ -90,3 +90,60 @@ The overall flow will be:
                 ├── Active
                 ├── Completed
                 └── Cancelled
+
+
+
+
+
+
+
+
+                CUSTOMER
+                   │
+                   ▼
+             Select Vehicle
+                   │
+                   ▼
+              Create Booking
+                   │
+                   ▼
+        ┌─────────────────────┐
+        │ Capture pickup data │
+        │                     │
+        │ pickup KM           │
+        │ pickup images       │
+        │ pickup time         │
+        └──────────┬──────────┘
+                   │
+                   ▼
+                RENTAL
+                   │
+                   │
+                   ▼
+             Customer rides
+                   │
+                   ▼
+        ┌─────────────────────┐
+        │ Return vehicle      │
+        │                     │
+        │ return KM           │
+        │ return images       │
+        │ return time         │
+        └──────────┬──────────┘
+                   │
+                   ▼
+             Backend calculates
+                   │
+        ┌──────────┼───────────┐
+        ▼          ▼           ▼
+     Total KM   Late time   Extra KM
+        │          │           │
+        ▼          ▼           ▼
+     KM charge  Late charge  Extra charge
+        │          │           │
+        └──────────┼───────────┘
+                   ▼
+             Final Amount
+                   │
+                   ▼
+                Payment

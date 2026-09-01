@@ -142,7 +142,7 @@ export const refreshToken = (req: Request, res: Response) => {
       process.env.JWT_REFRESH_SECRET as string,
     ) as JwtPayload;
 
-    console.log("decoded", decoded);
+  
     // Generate new access token
     const accessToken = generateAccessToken(decoded.userId);
 

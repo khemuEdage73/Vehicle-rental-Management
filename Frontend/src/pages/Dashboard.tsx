@@ -1,22 +1,19 @@
-import { useDispatch } from "react-redux";
-import type { AppDispatch } from "../redux/store";
-import { fetchMe } from "../redux/slices/authSlice";
+import BikeSearch from "../components/Dashboard/BikeSearch";
+import DashboardCTA from "../components/Dashboard/DashboardCTA";
+import HeroSection from "../components/Dashboard/HeroSection";
+import PopularBikes from "../components/Dashboard/PopularBikes";
+import WhyChooseUs from "../components/Dashboard/WhyChooseUs";
+
 
 const Dashboard = () => {
-  const dispatch = useDispatch<AppDispatch>();
-
-  const handleGetMe = () => {
-    dispatch(fetchMe());
-  };
-
   return (
-    <div>
-      <h1>Dashboard</h1>
-
-      <button onClick={handleGetMe}>
-        Get Me
-      </button>
-    </div>
+    <main className="bg-slate-50">
+        <HeroSection />
+        <BikeSearch />
+        <PopularBikes />
+        <WhyChooseUs />
+        <DashboardCTA />
+    </main>
   );
 };
 

@@ -1,13 +1,6 @@
 import jwt, { JwtPayload } from "jsonwebtoken"
 
 
-type AccessTokenPayload = {
-  userId: string;
-};
-
-type RefreshTokenPayload = {
-  userId: string;
-};
 
 export const generateAccessToken = (
   userId: string
