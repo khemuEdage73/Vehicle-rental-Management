@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import { AppError } from "../utils/AppError";
 import {
   createBooking,
@@ -8,7 +8,9 @@ import {
   confirmBooking,
   startBooking,
   returnBooking,
-  checkBookingAvailability
+  checkAvailability,
+  getAllBookings,
+  getAdminBookingById
 } from "../services/booking.service";
 
 export const createBookingController = async (req: Request, res: Response) => {
@@ -53,7 +55,7 @@ export const getBookingsController = async (req: Request, res: Response) => {
       });
     }
 
-    const bookings = getBookings(req.userId);
+    const bookings = await getBookings(req.userId);
 
     return res.status(200).json({
       success: true,
@@ -294,71 +296,104 @@ export const returnBookingController = async (req: Request, res: Response) => {
 
 
 
-
-export const checkBookingAvailabilityController = async (
+export const checkAvailabilityController = async (
   req: Request,
   res: Response,
 ) => {
   try {
     const {
       vehicle,
+      pickupLocation,
       pickupDate,
       expectedReturnDate,
     } = req.body;
 
-    if (!vehicle) {
+    if (
+      !vehicle ||
+      !pickupLocation ||
+      !pickupDate ||
+      !expectedReturnDate
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Vehicle ID is required",
+        message: "Vehicle, pickup location and dates are required",
       });
     }
 
-    if (!pickupDate) {
-      return res.status(400).json({
-        success: false,
-        message: "Pickup date is required",
-      });
-    }
-
-    if (!expectedReturnDate) {
-      return res.status(400).json({
-        success: false,
-        message: "Expected return date is required",
-      });
-    }
-
-    const available = await checkBookingAvailability(
+    const result = await checkAvailability(
       vehicle,
-      new Date(pickupDate),
-      new Date(expectedReturnDate),
+      pickupLocation,
+      pickupDate,
+      expectedReturnDate,
     );
 
     return res.status(200).json({
       success: true,
-      message: available
-        ? "Vehicle is available"
-        : "Vehicle is not available for the selected dates",
+      message: result.message,
       data: {
-        available,
+        available: result.available,
       },
     });
   } catch (error) {
-    console.error(
-      "Check booking availability error:",
-      error,
-    );
+    console.error("Check availability error:", error);
 
     const statusCode =
-      error instanceof AppError
-        ? error.statusCode
-        : 500;
+      error instanceof AppError ? error.statusCode : 500;
 
     return res.status(statusCode).json({
       success: false,
       message:
         error instanceof Error
           ? error.message
-          : "Failed to check vehicle availability",
+          : "Failed to check availability",
     });
+  }
+};
+
+
+export const getAllBookingsController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const bookings = await getAllBookings();
+
+    return res.status(200).json({
+      success: true,
+      message: "Bookings fetched successfully",
+      data: bookings,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+
+export const getAdminBookingByIdController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id } = req.params;
+
+    if (!id || Array.isArray(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking ID",
+      });
+    }
+
+    const booking = await getAdminBookingById(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Booking fetched successfully",
+      data: booking,
+    });
+  } catch (error) {
+    next(error);
   }
 };

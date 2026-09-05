@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Vehicle } from "../../types/vehicle.types";
 
+
 interface VehicleCardProps {
   vehicle: Vehicle;
 }

@@ -13,16 +13,16 @@ const Navbar = () => {
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `relative text-sm font-medium transition ${
-      isActive ? "text-blue-600" : "text-slate-600 hover:text-blue-600"
+      isActive ? "text-blue-600" : "text-white hover:text-blue-600"
     }`;
 
-    const handleLogout = async()=>{
-      await dispatch(logout());
-      navigate("/dashboard");
-    }
+  const handleLogout = async () => {
+    await dispatch(logout());
+    navigate("/dashboard");
+  };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-slate-200 bg-[#0F172A] backdrop-blur">
       <div className="flex h-16 w-full items-center justify-between px-6 lg:px-10">
         {" "}
         {/* Logo */}
@@ -32,7 +32,7 @@ const Navbar = () => {
           </div>
 
           <div className="hidden sm:block">
-            <p className="text-base font-bold leading-none text-slate-900">
+            <p className="text-base font-bold leading-none text-white">
               VehicleRent
             </p>
 
@@ -51,14 +51,30 @@ const Navbar = () => {
             Browse Bikes
           </NavLink>
 
-          {user && (
+          {user?.role === "customer" && (
             <>
-              <NavLink to="/bookings" className={navLinkClass}>
+              <NavLink to="/my-bookings" className={navLinkClass}>
                 My Bookings
               </NavLink>
 
               <NavLink to="/profile" className={navLinkClass}>
                 Profile
+              </NavLink>
+            </>
+          )}
+
+          {user?.role === "admin" && (
+            <>
+              <NavLink to="/admin/vehicles" className={navLinkClass}>
+                Manage Vehicles
+              </NavLink>
+
+              <NavLink to="/admin/bookings" className={navLinkClass}>
+                All Bookings
+              </NavLink>
+
+              <NavLink to="/admin/users" className={navLinkClass}>
+                Users
               </NavLink>
             </>
           )}
@@ -70,7 +86,7 @@ const Navbar = () => {
             <>
               <Link
                 to="/login"
-                className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-lg px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-100 hover:text-slate-900"
               >
                 Login
               </Link>
@@ -100,18 +116,18 @@ const Navbar = () => {
                 <button
                   type="button"
                   onClick={() => setProfileOpen((prev) => !prev)}
-                  className="flex items-center gap-3 rounded-lg px-2 py-1.5 transition hover:bg-slate-100"
+                  className="flex items-center gap-3 rounded-lg px-2 py-1.5 transition bg-slate-100 "
                 >
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-600">
                     {user.name.charAt(0).toUpperCase()}
                   </div>
 
                   <div className="hidden text-left lg:block">
-                    <p className="text-sm font-semibold text-slate-800">
+                    <p className="text-sm font-semibold text-black">
                       {user.name}
                     </p>
 
-                    <p className="text-xs text-slate-400">Customer</p>
+                    <p className="text-xs text-slate-400">{user.role}</p>
                   </div>
                 </button>
 
@@ -129,21 +145,53 @@ const Navbar = () => {
                     </div>
 
                     <div className="p-1">
-                      <Link
-                        to="/profile"
-                        onClick={() => setProfileOpen(false)}
-                        className="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-                      >
-                        My Profile
-                      </Link>
+                      {user.role === "customer" && (
+                        <>
+                          <Link
+                            to="/profile"
+                            onClick={() => setProfileOpen(false)}
+                            className="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                          >
+                            My Profile
+                          </Link>
 
-                      <Link
-                        to="/bookings"
-                        onClick={() => setProfileOpen(false)}
-                        className="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-                      >
-                        My Bookings
-                      </Link>
+                          <Link
+                            to="/my-bookings"
+                            onClick={() => setProfileOpen(false)}
+                            className="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                          >
+                            My Bookings
+                          </Link>
+                        </>
+                      )}
+
+                      {user.role === "admin" && (
+                        <>
+                          <Link
+                            to="/admin/vehicles"
+                            onClick={() => setProfileOpen(false)}
+                            className="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                          >
+                            Manage Vehicles
+                          </Link>
+
+                          <Link
+                            to="/admin/bookings"
+                            onClick={() => setProfileOpen(false)}
+                            className="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                          >
+                            All Bookings
+                          </Link>
+
+                          <Link
+                            to="/admin/users"
+                            onClick={() => setProfileOpen(false)}
+                            className="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                          >
+                            Manage Users
+                          </Link>
+                        </>
+                      )}
 
                       <button
                         type="button"

@@ -8,6 +8,7 @@ interface AuthState {
   accessToken: string | null;
   loading: boolean;
   error: string | null;
+  initialized: boolean;
   registerSuccess: boolean;
 }
 
@@ -15,6 +16,7 @@ const initialState: AuthState = {
   user: null,
   accessToken: null,
   loading: false,
+  initialized: false,
   error: null,
   registerSuccess: false,
 };
@@ -105,6 +107,10 @@ const authSlice = createSlice({
       state.accessToken = action.payload;
     },
 
+    setInitialized: (state) => {
+  state.initialized = true;
+},
+
     clearError: (state) => {
       state.error = null;
     },
@@ -181,6 +187,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { setAccessToken, clearAuth, clearError } = authSlice.actions;
+export const { setAccessToken, clearAuth, clearError, setInitialized } = authSlice.actions;
 
 export default authSlice.reducer;

@@ -1,6 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
+
+
 export const protect = (
   req: Request,
   res: Response,
@@ -50,3 +52,7 @@ export const protect = (
     });
   }
 };
+
+
+
+

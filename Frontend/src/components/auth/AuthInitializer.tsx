@@ -1,10 +1,11 @@
 import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 
-import type { RootState, AppDispatch } from "../../redux/store";
+import type { AppDispatch } from "../../redux/store";
 import {
   fetchMe,
   setAccessToken,
+  setInitialized,
 } from "../../redux/slices/authSlice";
 
 import { refreshAccessToken } from "../../api/authApi";
@@ -12,27 +13,23 @@ import { refreshAccessToken } from "../../api/authApi";
 const AuthInitializer = () => {
   const dispatch = useDispatch<AppDispatch>();
 
-  const accessToken = useSelector(
-    (state: RootState) => state.auth.accessToken
-  );
-
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        if (!accessToken) {
-          const newAccessToken = await refreshAccessToken();
+        const newAccessToken = await refreshAccessToken();
 
-          dispatch(setAccessToken(newAccessToken));
-        }
+        dispatch(setAccessToken(newAccessToken));
 
         await dispatch(fetchMe()).unwrap();
       } catch (error) {
         console.log("User is not authenticated", error);
+      } finally {
+        dispatch(setInitialized());
       }
     };
 
     initializeAuth();
-  }, [dispatch, accessToken]);
+  }, [dispatch]);
 
   return null;
 };

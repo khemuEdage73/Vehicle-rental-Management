@@ -17,6 +17,8 @@ const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const from = location.state?.from?.pathname || "/dashboard";
+
   const [registrationSuccess, setRegistrationSuccess] = useState(
     Boolean(location.state?.registrationSuccess),
   );
@@ -42,7 +44,7 @@ const Login = () => {
     const resultAction = await dispatch(login(data));
 
     if (login.fulfilled.match(resultAction)) {
-      navigate("/dashboard");
+      navigate(from, { replace: true });
     }
   };
   return (

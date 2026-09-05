@@ -128,10 +128,9 @@ export const updateReview = async (
   return review;
 };
 
-
 export const deleteReview = async (
   reviewId: string,
-  userId: string
+  userId: string,
 ): Promise<IReview> => {
   if (!mongoose.Types.ObjectId.isValid(reviewId)) {
     throw new AppError("Invalid review ID", 400);
