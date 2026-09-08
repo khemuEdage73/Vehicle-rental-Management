@@ -15,6 +15,9 @@ import authRoutes from "./routes/auth.routes"
 import vehicleRoutes from "./routes/vehicle.routes"
 import bookingRoutes from "./routes/booking.routes"
 import reviewRoutes from "./routes/review.routes";
+import categoryRoutes from "./routes/category.routes"
+import locationRoutes from "./routes/location.routes"
+import dashboardRoutes from "./routes/dashboard.route"
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -41,6 +44,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/vehicles", vehicleRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/reviews", reviewRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/locations", locationRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 
 app.use(errorMiddleware);

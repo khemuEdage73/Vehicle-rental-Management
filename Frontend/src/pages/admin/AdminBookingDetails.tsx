@@ -61,6 +61,7 @@ const AdminBookingDetails = () => {
       setIsConfirming(true);
 
       const response = await confirmBooking(booking._id);
+      console.log("CONFIRM RESPONSE:", response.data);
 
       setBooking(response.data);
 
@@ -147,8 +148,8 @@ const AdminBookingDetails = () => {
     }
 
     if (
-      booking.usage.pickupOdometer !== undefined &&
-      currentOdometer < booking.usage.pickupOdometer
+      booking.pickup.odometer !== undefined &&
+      currentOdometer < booking.pickup.odometer
     ) {
       toast.error("Return odometer cannot be less than the pickup odometer.");
       return;
@@ -223,7 +224,19 @@ const AdminBookingDetails = () => {
               </h1>
             </div>
 
-            <span className="w-fit rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
+            <span
+              className={`w-fit rounded-full px-4 py-2 text-sm font-semibold ${
+                booking.bookingStatus === "Pending"
+                  ? "bg-yellow-100 text-yellow-700"
+                  : booking.bookingStatus === "Confirmed"
+                    ? "bg-blue-100 text-blue-700"
+                    : booking.bookingStatus === "Active"
+                      ? "bg-green-100 text-green-700"
+                      : booking.bookingStatus === "Completed"
+                        ? "bg-slate-100 text-slate-700"
+                        : "bg-red-100 text-red-700"
+              }`}
+            >
               {booking.bookingStatus}
             </span>
 
@@ -335,6 +348,63 @@ const AdminBookingDetails = () => {
                 <p className="mt-1 font-medium text-slate-900">
                   {booking.rentalDays}
                 </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Rental Usage */}
+          <div className="rounded-xl bg-white p-6 shadow-sm">
+            <h2 className="mb-5 text-lg font-semibold text-slate-900">
+              Rental Usage
+            </h2>
+
+            <div className="space-y-4">
+              <div className="flex justify-between">
+                <span className="text-sm text-slate-500">Pickup Odometer</span>
+                <span className="font-medium text-slate-900">
+                  {booking.pickup.odometer !== undefined
+                    ? `${booking.pickup.odometer.toLocaleString("en-IN")} km`
+                    : "-"}
+                </span>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-sm text-slate-500">Return Odometer</span>
+                <span className="font-medium text-slate-900">
+                  {booking.return.odometer !== undefined
+                    ? `${booking.return.odometer.toLocaleString("en-IN")} km`
+                    : "-"}
+                </span>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-sm text-slate-500">Allowed KM</span>
+
+                <span className="font-medium text-slate-900">
+                  {booking.usage.allowedKm !== undefined
+                    ? `${booking.usage.allowedKm.toLocaleString("en-IN")} km`
+                    : "-"}
+                </span>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-sm text-slate-500">Total KM</span>
+
+                <span className="font-medium text-slate-900">
+                  {booking.usage.totalKm !== undefined
+                    ? `${booking.usage.totalKm.toLocaleString("en-IN")} km`
+                    : "-"}
+                </span>
+              </div>
+
+              <div className="flex justify-between">
+                <span className="text-sm text-slate-500">Extra KM</span>
+
+                <span className="font-medium text-slate-900">
+                  {booking.usage.extraKm !== undefined
+                    ? `${booking.usage.extraKm.toLocaleString("en-IN")} km`
+                    : "-"}
+                </span>
               </div>
             </div>
           </div>

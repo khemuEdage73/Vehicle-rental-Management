@@ -1,9 +1,16 @@
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
+import type { DashboardStats } from "../../api/dashboard.api";
 
-const DashboardCTA = () => {
+interface HeroSectionProps {
+  stats: DashboardStats | null;
+}
+
+const DashboardCTA = ({ stats }: HeroSectionProps) => {
   const user = useSelector((state: RootState) => state.auth.user);
+  
+
   return (
     <section className="bg-slate-50 px-6 py-16 lg:px-8 lg:py-20">
       <div className="mx-auto max-w-7xl">
@@ -13,7 +20,7 @@ const DashboardCTA = () => {
 
           <div className="border-b border-slate-200 p-8 text-center sm:border-r lg:border-b-0">
             <p className="text-3xl font-bold text-blue-600">
-              1000+
+              {stats ? `${stats.totalAvailableBikes}+` : "—"}
             </p>
             <p className="mt-2 text-sm text-slate-500">
               Bikes Available
@@ -22,7 +29,7 @@ const DashboardCTA = () => {
 
           <div className="border-b border-slate-200 p-8 text-center lg:border-b-0 lg:border-r">
             <p className="text-3xl font-bold text-blue-600">
-              25K+
+              {stats ? `${stats.totalCustomers}+` : "—"}
             </p>
             <p className="mt-2 text-sm text-slate-500">
               Happy Customers
@@ -31,7 +38,7 @@ const DashboardCTA = () => {
 
           <div className="border-b border-slate-200 p-8 text-center sm:border-r sm:border-b-0 lg:border-r">
             <p className="text-3xl font-bold text-blue-600">
-              75+
+              {stats ? `${stats.totalLocations}+` : "—"}
             </p>
             <p className="mt-2 text-sm text-slate-500">
               Rental Locations

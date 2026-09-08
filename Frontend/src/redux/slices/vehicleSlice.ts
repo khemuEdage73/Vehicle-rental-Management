@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
-import { getVehicles } from "../../api/vehicleApi";
+import { getActiveVehicles } from "../../api/vehicle.api";
 import { Vehicle } from "../../types/vehicle.types";
 
 interface VehicleState{
@@ -18,7 +18,7 @@ const initialState: VehicleState ={
 export const fetchVehicles = createAsyncThunk<Vehicle[], void, {rejectValue:string}>
 ("/vehicles/fetchVehicles", async(_, {rejectWithValue})=>{
     try {
-        const vehicles = await getVehicles();
+        const vehicles = await getActiveVehicles();
 
         return vehicles;
     } catch (error: unknown) {

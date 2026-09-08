@@ -41,13 +41,23 @@ export const getAllVehicles = async (): Promise<Ivehicle[]> => {
 export const getVehicle = async (vehicleId: string): Promise<Ivehicle> => {
   const vehicle = await Vehicle.findById( vehicleId ).populate("locations").populate("category");
 
-  
-
   if (!vehicle) {
     throw new AppError("Vehicle not found", 404);
   }
 
   return vehicle;
+};
+
+
+export const getActiveVehicles = async (): Promise<Ivehicle[]> => {
+  const vehicles = await Vehicle.find({
+    status: { $ne: "Inactive" },
+  })
+    .populate("category")
+    .populate("locations")
+    .sort({ createdAt: -1 });
+
+  return vehicles;
 };
 
 
@@ -97,6 +107,24 @@ export const updateVehicle = async(vehicleId: string,
   await vehicle.save();
 
   return vehicle
+};
+
+
+
+export const deactivateVehicle = async (
+  vehicleId: string,
+): Promise<Ivehicle> => {
+  const vehicle = await Vehicle.findById(vehicleId);
+
+  if (!vehicle) {
+    throw new AppError("Vehicle not found", 404);
+  }
+
+  vehicle.status = "Inactive";
+
+  await vehicle.save();
+
+  return vehicle;
 };
 
 export const checkVehicleAvailability = async (
@@ -156,7 +184,42 @@ export const checkVehicleAvailability = async (
 };
 
 
+export const searchAvailableVehicles = async (
+  locationId: string,
+  pickupDate: Date,
+  expectedReturnDate: Date,
+): Promise<Ivehicle[]> => {
+  const conflictingBookings = await Booking.find({
+    pickupLocation: locationId,
+    bookingStatus: {
+      $in: ["Pending", "Confirmed", "Active"],
+    },
+    pickupDate: {
+      $lt: expectedReturnDate,
+    },
+    expectedReturnDate: {
+      $gt: pickupDate,
+    },
+  }).select("vehicle");
 
+  const bookedVehicleIds = conflictingBookings.map(
+    (booking) => booking.vehicle,
+  );
+
+  const vehicles = await Vehicle.find({
+    "basicInfo.vehicleType": "Bike",
+    status: "Available",
+    locations: locationId,
+    _id: {
+      $nin: bookedVehicleIds,
+    },
+  })
+    .populate("category")
+    .populate("locations")
+    .sort({ createdAt: -1 });
+
+  return vehicles;
+};
 
 
 

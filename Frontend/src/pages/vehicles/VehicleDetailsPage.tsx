@@ -59,7 +59,7 @@ const VehicleDetails = () => {
             <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
               {vehicle.images?.length > 0 ? (
                 <img
-                  src={vehicle.images[0]}
+                  src={vehicle.images[0].url}
                   alt={`${vehicle.basicInfo.brand} ${vehicle.basicInfo.model}`}
                   className="h-full w-full object-cover"
                 />

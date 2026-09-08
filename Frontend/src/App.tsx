@@ -12,6 +12,11 @@ import ProtectedRoute from "./routes/ProtectedRoutes";
 import BookingDetails from "./pages/bookings/BookingDetails";
 import AdminBookings from "./pages/admin/AdminBookings";
 import AdminBookingDetails from "./pages/admin/AdminBookingDetails";
+import AdminRoute from "./routes/AdminRoutes";
+import AdminVehicles from "./pages/admin/AdminVehicles";
+import AddVehicle from "./pages/admin/AddVehicle";
+import EditVehicle from "./pages/admin/EditVehicle";
+import AdminVehicleDetails from "./pages/admin/AdminVehicleDetails";
 
 function App() {
   return (
@@ -25,13 +30,19 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/vehicles" element={<Vehicles />} />
           <Route path="/vehicles/:id" element={<VehicleDetailsPage />} />
-          
+
           {/* Protected routes  */}
           <Route element={<ProtectedRoute />}>
-          <Route path="/my-bookings" element={<MyBookings />} />
-           <Route path="/my-bookings/:id" element={<BookingDetails />}/>
-           <Route path="/admin/bookings" element={<AdminBookings />} />
-           <Route path="/admin/bookings/:id"  element={<AdminBookingDetails />}/>
+            <Route path="/my-bookings" element={<MyBookings />} />
+            <Route path="/my-bookings/:id" element={<BookingDetails />} />
+            <Route element={<AdminRoute />}>
+              <Route path="/admin/bookings" element={<AdminBookings />} />
+              <Route path="/admin/bookings/:id" element={<AdminBookingDetails />} />
+              <Route path="/admin/vehicles" element={<AdminVehicles />} />
+              <Route path="/admin/vehicles/addVehicle" element={<AddVehicle />} />
+              <Route path="/admin/vehicles/:id" element={<AdminVehicleDetails />} />
+              <Route path="/admin/vehicles/edit/:id" element={<EditVehicle />} />
+            </Route>
           </Route>
         </Route>
       </Routes>

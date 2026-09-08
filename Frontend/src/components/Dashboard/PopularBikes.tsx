@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import { Vehicle } from "../../types/vehicle.types";
-import { getVehicles,  } from "../../api/vehicleApi";
+import { getVehicles } from "../../api/vehicle.api";
 const PopularBikes = () => {
   const [bikes, setBikes] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,8 +52,8 @@ const PopularBikes = () => {
             </h2>
 
             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
-              Find the perfect bike for your next trip. Choose from our
-              most popular rides.
+              Find the perfect bike for your next trip. Choose from our most
+              popular rides.
             </p>
           </div>
 
@@ -80,9 +80,7 @@ const PopularBikes = () => {
         {/* Empty */}
         {!loading && bikes.length === 0 && (
           <div className="mt-10 rounded-2xl bg-white px-6 py-12 text-center shadow-sm">
-            <p className="text-slate-500">
-              No bikes are currently available.
-            </p>
+            <p className="text-slate-500">No bikes are currently available.</p>
           </div>
         )}
 
@@ -97,9 +95,11 @@ const PopularBikes = () => {
                 {/* Image */}
                 <div className="relative h-56 overflow-hidden bg-slate-100">
                   <img
-                    src={bike.images?.[0]}
+                    src={
+                      bike.images?.[0]?.url ||
+                      "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=80"
+                    }
                     alt={`${bike.basicInfo.brand} ${bike.basicInfo.model}`}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
 
                   <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-700 backdrop-blur">
@@ -135,9 +135,7 @@ const PopularBikes = () => {
                         ₹{bike.pricing.pricePerDay}
                       </span>
 
-                      <span className="ml-1 text-sm text-slate-500">
-                        / day
-                      </span>
+                      <span className="ml-1 text-sm text-slate-500">/ day</span>
                     </div>
 
                     <Link

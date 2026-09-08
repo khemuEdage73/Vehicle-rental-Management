@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Vehicle } from "../../types/vehicle.types";
 
-
 interface VehicleCardProps {
   vehicle: Vehicle;
 }
@@ -14,7 +13,7 @@ const VehicleCard = ({ vehicle }: VehicleCardProps) => {
       <div className="relative h-56 overflow-hidden bg-slate-100">
         <img
           src={
-            vehicle.images[1] ||
+            vehicle.images[0]?.url ||
             "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=80"
           }
           alt={vehicle.basicInfo.model}
@@ -25,7 +24,7 @@ const VehicleCard = ({ vehicle }: VehicleCardProps) => {
         <div className="absolute left-4 top-4">
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              vehicle.status === "available"
+              vehicle.status === "Available"
                 ? "bg-green-100 text-green-700"
                 : "bg-red-100 text-red-700"
             }`}

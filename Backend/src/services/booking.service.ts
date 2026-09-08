@@ -6,6 +6,20 @@ import Location from "../models/location.model";
 import { AppError } from "../utils/AppError";
 import { IBooking } from "../models/booking.model";
 
+
+const populateBooking = async (bookingId: string): Promise<IBooking> => {
+  const booking = await Booking.findById(bookingId)
+    .populate("user")
+    .populate("vehicle")
+    .populate("pickupLocation");
+
+  if (!booking) {
+    throw new AppError("Booking not found", 404);
+  }
+
+  return booking;
+};
+
 export const createBooking = async (
   userId: string,
   bookingData: {
@@ -165,6 +179,8 @@ export const createBooking = async (
   return booking;
 };
 
+
+//get bookings
 export const getBookings = async (userId: string): Promise<IBooking[]> => {
   const bookings = await Booking.find({ user: userId })
     .populate("vehicle")
@@ -174,6 +190,8 @@ export const getBookings = async (userId: string): Promise<IBooking[]> => {
   return bookings;
 };
 
+
+//all bookings
 export const getAllBookings = async (): Promise<IBooking[]> => {
   const bookings = await Booking.find()
     .populate("user")
@@ -184,6 +202,8 @@ export const getAllBookings = async (): Promise<IBooking[]> => {
   return bookings;
 };
 
+
+//get booking by id
 export const getBookingById = async (
   bookingId: string,
   userId: string,
@@ -202,6 +222,8 @@ export const getBookingById = async (
   return booking;
 };
 
+
+//cancel booking
 export const cancelBooking = async (
   bookingId: string,
   userId: string,
@@ -235,6 +257,8 @@ export const cancelBooking = async (
   return booking;
 };
 
+
+//confirm booking
 export const confirmBooking = async (
   bookingId: string,
   userId: string,
@@ -253,11 +277,11 @@ export const confirmBooking = async (
     throw new AppError("Only pending bookings can be confirmed", 400);
   }
 
-  booking.bookingStatus = "Confirmed";
+ booking.bookingStatus = "Confirmed";
 
-  await booking.save();
+await booking.save();
 
-  return booking;
+return populateBooking(booking._id.toString());
 };
 
 export const startBooking = async (
@@ -294,15 +318,17 @@ export const startBooking = async (
 
   booking.bookingStatus = "Active";
 
-  await booking.save();
+  
+await booking.save();
 
-  await Vehicle.findByIdAndUpdate(booking.vehicle, {
-    status: "Rented",
-  });
+await Vehicle.findByIdAndUpdate(booking.vehicle, {
+  status: "Rented",
+});
 
-  return booking;
+return populateBooking(booking._id.toString());
 };
 
+//return booking
 export const returnBooking = async (
   bookingId: string,
   userId: string,
@@ -399,15 +425,16 @@ export const returnBooking = async (
 
   booking.bookingStatus = "Completed";
 
-  await booking.save();
+await booking.save();
 
-  await Vehicle.findByIdAndUpdate(booking.vehicle, {
-    status: "Available",
-  });
+await Vehicle.findByIdAndUpdate(booking.vehicle, {
+  status: "Available",
+});
 
-  return booking;
+return populateBooking(booking._id.toString());
 };
 
+//check availability
 export const checkAvailability = async (
   vehicleId: string,
   pickupLocationId: string,

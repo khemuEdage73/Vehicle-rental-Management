@@ -81,12 +81,28 @@ export interface Booking {
   bookingStatus: string;
   paymentStatus: string;
 
-  usage: {
-  pickupOdometer?: number;
-  returnOdometer?: number;
-  allowedKm: number;
-  totalKm: number;
-  extraKm: number;
+  pickup: {
+  odometer?: number;
+  images: {
+    url: string;
+    publicId?: string;
+  }[];
+  completedAt?: string;
+};
+
+return: {
+  odometer?: number;
+  images: {
+    url: string;
+    publicId?: string;
+  }[];
+  completedAt?: string;
+};
+
+usage: {
+  totalKm?: number;
+  allowedKm?: number;
+  extraKm?: number;
 };
 
   pricingSnapshot: {
@@ -129,8 +145,6 @@ export const getMyBookings = async (): Promise<GetBookingsResponse> => {
   const response = await api.get<GetBookingsResponse>(
     "/bookings/my-bookings",
   );
-  console.log(response.data)
-
   return response.data;
 };
 

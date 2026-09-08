@@ -1,9 +1,15 @@
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { RootState } from "../../redux/store";
+import type { DashboardStats } from "../../api/dashboard.api";
 
-const HeroSection = () => {
+interface HeroSectionProps {
+  stats: DashboardStats | null;
+}
+
+const HeroSection = ({ stats }: HeroSectionProps) => {
   const user = useSelector((state: RootState) => state.auth.user);
+
   return (
     <section className="relative overflow-hidden bg-[#0F172A]">
       {/* Background decoration */}
@@ -50,7 +56,7 @@ const HeroSection = () => {
             {/* Trust points */}
             <div className="mt-10 flex flex-wrap gap-8">
               <div>
-                <p className="text-xl font-bold text-white">1000+</p>
+                <p className="text-xl font-bold text-white">{stats ? `${stats.totalAvailableBikes}+` : "—"}</p>
 
                 <p className="mt-1 text-sm text-slate-400">Bikes</p>
               </div>
@@ -58,7 +64,7 @@ const HeroSection = () => {
               <div className="h-10 w-px bg-slate-700" />
 
               <div>
-                <p className="text-xl font-bold text-white">25K+</p>
+                <p className="text-xl font-bold text-white">{stats ? `${stats.totalCustomers}+` : "—"}</p>
 
                 <p className="mt-1 text-sm text-slate-400">Happy Customers</p>
               </div>
@@ -66,7 +72,7 @@ const HeroSection = () => {
               <div className="h-10 w-px bg-slate-700" />
 
               <div>
-                <p className="text-xl font-bold text-white">75+</p>
+                <p className="text-xl font-bold text-white">{stats ? `${stats.totalLocations}+` : "—"}</p>
 
                 <p className="mt-1 text-sm text-slate-400">Locations</p>
               </div>
