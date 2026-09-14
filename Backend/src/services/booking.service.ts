@@ -7,6 +7,7 @@ import { AppError } from "../utils/AppError";
 import { IBooking } from "../models/booking.model";
 
 
+
 const populateBooking = async (bookingId: string): Promise<IBooking> => {
   const booking = await Booking.findById(bookingId)
     .populate("user")
@@ -423,13 +424,10 @@ export const returnBooking = async (
     totalAmount: Math.max(0, totalAmount),
   };
 
-  booking.bookingStatus = "Completed";
+
 
 await booking.save();
 
-await Vehicle.findByIdAndUpdate(booking.vehicle, {
-  status: "Available",
-});
 
 return populateBooking(booking._id.toString());
 };

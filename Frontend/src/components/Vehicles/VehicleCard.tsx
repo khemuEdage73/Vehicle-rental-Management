@@ -3,9 +3,13 @@ import { Vehicle } from "../../types/vehicle.types";
 
 interface VehicleCardProps {
   vehicle: Vehicle;
+  isAvailableForBooking?: boolean;
 }
 
-const VehicleCard = ({ vehicle }: VehicleCardProps) => {
+const VehicleCard = ({
+  vehicle,
+  isAvailableForBooking = false,
+}: VehicleCardProps) => {
   const navigate = useNavigate();
   return (
     <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
@@ -22,14 +26,8 @@ const VehicleCard = ({ vehicle }: VehicleCardProps) => {
 
         {/* Status */}
         <div className="absolute left-4 top-4">
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              vehicle.status === "Available"
-                ? "bg-green-100 text-green-700"
-                : "bg-red-100 text-red-700"
-            }`}
-          >
-            {vehicle.status}
+          <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+            Available
           </span>
         </div>
       </div>
@@ -75,10 +73,10 @@ const VehicleCard = ({ vehicle }: VehicleCardProps) => {
         <button
           type="button"
           onClick={() => navigate(`/vehicles/${vehicle._id}`)}
-          disabled={vehicle.status !== "Available"}
+          disabled={!isAvailableForBooking && vehicle.status !== "Available"}
           className="mt-5 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
         >
-          {vehicle.status === "Available"
+          {isAvailableForBooking || vehicle.status === "Available"
             ? "View Details"
             : "Currently Unavailable"}
         </button>

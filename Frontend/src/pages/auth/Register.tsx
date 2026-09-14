@@ -39,11 +39,7 @@ const Register = () => {
     const resultAction = await dispatch(registerUser(registerData));
 
     if (registerUser.fulfilled.match(resultAction)) {
-      navigate("/login", {
-        state: {
-          registrationSuccess: true,
-        },
-      });
+      navigate(`/verify-email?email=${encodeURIComponent(registerData.email)}`);
     }
   };
 

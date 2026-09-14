@@ -46,7 +46,7 @@ const HeroSection = ({ stats }: HeroSectionProps) => {
               </Link>
 
               {user && <Link
-                to="/bookings"
+                to="/my-bookings"
                 className="inline-flex items-center rounded-lg border border-slate-600 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-blue-500 hover:text-blue-400"
               >
                 My Bookings

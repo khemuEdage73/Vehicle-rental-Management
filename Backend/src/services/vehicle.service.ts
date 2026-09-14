@@ -33,13 +33,18 @@ export const createVehicle = async (
 //  TypeScript to require every property at this layer. Mongoose will perform the schema-level validation.
 
 export const getAllVehicles = async (): Promise<Ivehicle[]> => {
-  const vehicles = await Vehicle.find().populate("category").populate("locations").sort({ createdAt: -1 });
+  const vehicles = await Vehicle.find()
+    .populate("category")
+    .populate("locations")
+    .sort({ createdAt: -1 });
 
   return vehicles;
 };
 
 export const getVehicle = async (vehicleId: string): Promise<Ivehicle> => {
-  const vehicle = await Vehicle.findById( vehicleId ).populate("locations").populate("category");
+  const vehicle = await Vehicle.findById(vehicleId)
+    .populate("locations")
+    .populate("category");
 
   if (!vehicle) {
     throw new AppError("Vehicle not found", 404);
@@ -47,7 +52,6 @@ export const getVehicle = async (vehicleId: string): Promise<Ivehicle> => {
 
   return vehicle;
 };
-
 
 export const getActiveVehicles = async (): Promise<Ivehicle[]> => {
   const vehicles = await Vehicle.find({
@@ -60,16 +64,17 @@ export const getActiveVehicles = async (): Promise<Ivehicle[]> => {
   return vehicles;
 };
 
+export const updateVehicle = async (
+  vehicleId: string,
+  vehicleData: Partial<Ivehicle>,
+): Promise<Ivehicle> => {
+  const vehicle = await Vehicle.findById(vehicleId);
 
-export const updateVehicle = async(vehicleId: string,
-   vehicleData:Partial<Ivehicle>): Promise<Ivehicle>=>{
-   const vehicle = await Vehicle.findById(vehicleId);
-
-   if (!vehicle) {
+  if (!vehicle) {
     throw new AppError("Vehicle not found", 404);
   }
 
-    if (vehicleData.basicInfo) {
+  if (vehicleData.basicInfo) {
     vehicle.basicInfo = {
       ...vehicle.basicInfo,
       ...vehicleData.basicInfo,
@@ -91,10 +96,8 @@ export const updateVehicle = async(vehicleId: string,
   }
 
   if (vehicleData.locations) {
-  vehicle.locations = vehicleData.locations;
-}
-
-  
+    vehicle.locations = vehicleData.locations;
+  }
 
   if (vehicleData.images !== undefined) {
     vehicle.images = vehicleData.images;
@@ -106,10 +109,8 @@ export const updateVehicle = async(vehicleId: string,
 
   await vehicle.save();
 
-  return vehicle
+  return vehicle;
 };
-
-
 
 export const deactivateVehicle = async (
   vehicleId: string,
@@ -130,24 +131,18 @@ export const deactivateVehicle = async (
 export const checkVehicleAvailability = async (
   vehicleId: string,
   pickupDate: Date,
-  returnDate: Date
+  returnDate: Date,
 ): Promise<boolean> => {
   if (!mongoose.Types.ObjectId.isValid(vehicleId)) {
     throw new AppError("Invalid vehicle ID", 400);
   }
 
-  if (
-    isNaN(pickupDate.getTime()) ||
-    isNaN(returnDate.getTime())
-  ) {
+  if (isNaN(pickupDate.getTime()) || isNaN(returnDate.getTime())) {
     throw new AppError("Invalid booking dates", 400);
   }
 
   if (returnDate <= pickupDate) {
-    throw new AppError(
-      "Return date must be after pickup date",
-      400
-    );
+    throw new AppError("Return date must be after pickup date", 400);
   }
 
   const vehicle = await Vehicle.findById(vehicleId);
@@ -156,11 +151,7 @@ export const checkVehicleAvailability = async (
     throw new AppError("Vehicle not found", 404);
   }
 
-  if (
-    vehicle.status === "Rented" ||
-    vehicle.status === "Maintainance" ||
-    vehicle.status === "Inactive"
-  ) {
+  if (vehicle.status === "Maintainance" || vehicle.status === "Inactive") {
     return false;
   }
 
@@ -183,14 +174,12 @@ export const checkVehicleAvailability = async (
   return !existingBooking;
 };
 
-
 export const searchAvailableVehicles = async (
   locationId: string,
   pickupDate: Date,
   expectedReturnDate: Date,
 ): Promise<Ivehicle[]> => {
   const conflictingBookings = await Booking.find({
-    pickupLocation: locationId,
     bookingStatus: {
       $in: ["Pending", "Confirmed", "Active"],
     },
@@ -208,11 +197,15 @@ export const searchAvailableVehicles = async (
 
   const vehicles = await Vehicle.find({
     "basicInfo.vehicleType": "Bike",
-    status: "Available",
-    locations: locationId,
-    _id: {
-      $nin: bookedVehicleIds,
-    },
+    status: {
+    $in: ["Available", "Rented"],
+  },
+
+  locations: locationId,
+
+  _id: {
+    $nin: bookedVehicleIds,
+  },
   })
     .populate("category")
     .populate("locations")
@@ -220,7 +213,3 @@ export const searchAvailableVehicles = async (
 
   return vehicles;
 };
-
-
-
-

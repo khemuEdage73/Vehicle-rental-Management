@@ -507,7 +507,7 @@ const AdminBookingDetails = () => {
           </div>
         )}
 
-        {booking.bookingStatus === "Active" && (
+        {booking.bookingStatus === "Active" && !booking.actualReturnDate && (
           <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5">
             <h3 className="text-base font-semibold text-slate-900">
               Return Vehicle

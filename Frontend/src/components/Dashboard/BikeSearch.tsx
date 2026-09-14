@@ -52,7 +52,11 @@ const BikeSearch = () => {
       return;
     }
 
-    if (dropoffDate <= pickupDate) {
+    const pickupDateTime = new Date(`${pickupDate}T${pickupTime}`);
+
+    const dropoffDateTime = new Date(`${dropoffDate}T${dropoffTime}`);
+
+    if (dropoffDateTime <= pickupDateTime) {
       toast.error("Return date and time must be after pickup.");
       return;
     }

@@ -10,6 +10,8 @@ import {
   cancelBooking,
 } from "../../api/booking.api";
 
+import { createPaymentOrder, verifyPayment } from "../../api/payment.api";
+
 interface DetailItemProps {
   label: string;
   value: string;
@@ -36,8 +38,87 @@ const BookingDetails = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isPaying, setIsPaying] = useState(false);
 
   const navigate = useNavigate();
+
+  const handlePayment = async () => {
+    if (!booking) return;
+
+    try {
+      setIsPaying(true);
+
+      // 1. Create Razorpay order from backend
+      const orderResponse = await createPaymentOrder({
+        bookingId: booking._id,
+      });
+
+      const { orderId, amount, currency } = orderResponse.data;
+
+      // 2. Open Razorpay Checkout
+      if (!window.Razorpay) {
+        toast.error("Payment service is unavailable. Please try again.");
+        setIsPaying(false);
+        return;
+      }
+      const razorpay = new window.Razorpay({
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: amount * 100,
+        currency,
+        name: "Vehicle Rental Management",
+        description: `Payment for booking ${booking.bookingNumber}`,
+        order_id: orderId,
+
+        handler: async (response) => {
+          try {
+            // 3. Verify payment on backend
+            await verifyPayment({
+              bookingId: booking._id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpaySignature: response.razorpay_signature,
+            });
+
+            toast.success("Payment successful!");
+
+            // 4. Refresh booking details
+            const updatedBooking = await getBookingById(booking._id);
+            setBooking(updatedBooking.data);
+          } catch (error: unknown) {
+            if (axios.isAxiosError(error)) {
+              toast.error(
+                error.response?.data?.message ?? "Payment verification failed.",
+              );
+            } else {
+              toast.error("Payment verification failed.");
+            }
+          } finally {
+            setIsPaying(false);
+          }
+        },
+
+        modal: {
+          ondismiss: () => {
+            setIsPaying(false);
+            toast.info("Payment cancelled.");
+          },
+        },
+      });
+
+      razorpay.open();
+      navigate("/my-bookings");
+    } catch (error: unknown) {
+      setIsPaying(false);
+
+      if (axios.isAxiosError(error)) {
+        toast.error(
+          error.response?.data?.message ?? "Unable to start payment.",
+        );
+      } else {
+        toast.error("Unable to start payment.");
+      }
+    }
+  };
 
   const handleCancelBooking = async () => {
     if (!booking) return;
@@ -541,6 +622,18 @@ const BookingDetails = () => {
                 {booking.paymentStatus}
               </span>
             </div>
+            {booking.bookingStatus === "Active" &&
+              booking.paymentStatus === "Pending" && 
+              booking.return.odometer !== undefined &&(
+                <button
+                  type="button"
+                  onClick={() => void handlePayment()}
+                  disabled={isPaying}
+                  className="mt-4 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isPaying ? "Processing..." : "Pay Now"}
+                </button>
+              )}
           </div>
           {booking.bookingStatus === "Pending" && (
             <button

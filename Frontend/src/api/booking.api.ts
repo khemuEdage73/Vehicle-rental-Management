@@ -77,7 +77,7 @@ export interface Booking {
   pickupDate: string;
   expectedReturnDate: string;
   rentalDays: number;
-
+  actualReturnDate?: string;
   bookingStatus: string;
   paymentStatus: string;
 

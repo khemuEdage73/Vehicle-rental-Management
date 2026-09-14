@@ -18,7 +18,7 @@ import reviewRoutes from "./routes/review.routes";
 import categoryRoutes from "./routes/category.routes"
 import locationRoutes from "./routes/location.routes"
 import dashboardRoutes from "./routes/dashboard.route"
-
+import paymentRoutes from "./routes/payment.route"
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -47,6 +47,7 @@ app.use("/api/reviews", reviewRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/locations", locationRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/payments", paymentRoutes);
 
 
 app.use(errorMiddleware);

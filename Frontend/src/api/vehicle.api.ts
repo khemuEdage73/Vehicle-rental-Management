@@ -86,9 +86,28 @@ export const updateVehicle = async (
   vehicleId: string,
   payload: UpdateVehiclePayload,
 ): Promise<UpdateVehicleResponse> => {
+  const formData = new FormData();
+
+  formData.append("basicInfo", JSON.stringify(payload.basicInfo));
+  formData.append("specifications", JSON.stringify(payload.specifications));
+  formData.append("pricing", JSON.stringify(payload.pricing));
+  formData.append("category", payload.category);
+  
+  if (payload.status) {
+    formData.append("status", payload.status);
+  }
+
+  payload.locations.forEach((location) => {
+    formData.append("locations", location);
+  });
+
+  payload.images.forEach((image) => {
+    formData.append("images", image);
+  });
+
   const response = await api.patch<UpdateVehicleResponse>(
     `/vehicles/${vehicleId}`,
-    payload,
+    formData,
   );
 
   return response.data;
