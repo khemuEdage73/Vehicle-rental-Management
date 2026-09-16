@@ -635,7 +635,7 @@ const BookingDetails = () => {
                 </button>
               )}
           </div>
-          {booking.bookingStatus === "Pending" && (
+          {(booking.bookingStatus === "Pending" || booking.bookingStatus === "Confirmed") && (
             <button
               type="button"
               onClick={() => setShowCancelModal(true)}

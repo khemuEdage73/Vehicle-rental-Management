@@ -376,7 +376,7 @@ const MyBookings = () => {
                         View Details
                       </button>
 
-                      {booking.bookingStatus === "Pending" && (
+                      {(booking.bookingStatus === "Pending" || booking.bookingStatus === "Confirmed") && (
                         <button
                           type="button"
                           onClick={() => setBookingToCancel(booking._id)}
